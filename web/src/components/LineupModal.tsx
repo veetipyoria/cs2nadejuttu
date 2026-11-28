@@ -9,7 +9,8 @@ interface Props {
   map: CsMap | undefined
   saved: boolean
   onClose: () => void
-  onToggleSave: () => void
+  /** Omit to hide the save button (e.g. the admin preview). */
+  onToggleSave?: () => void
 }
 
 export function LineupModal({ lineup, map, saved, onClose, onToggleSave }: Props) {
@@ -17,6 +18,7 @@ export function LineupModal({ lineup, map, saved, onClose, onToggleSave }: Props
   const closeRef = useRef<HTMLButtonElement>(null)
   const [step, setStep] = useState(0)
   const [copied, setCopied] = useState(false)
+  const [copiedPos, setCopiedPos] = useState(false)
 
   useEffect(() => {
     closeRef.current?.focus()
@@ -40,6 +42,17 @@ export function LineupModal({ lineup, map, saved, onClose, onToggleSave }: Props
       setTimeout(() => setCopied(false), 1500)
     } catch {
       /* clipboard unavailable */
+    }
+  }
+
+  const copySetpos = async () => {
+    if (!lineup.setpos) return
+    try {
+      await navigator.clipboard.writeText(lineup.setpos)
+      setCopiedPos(true)
+      setTimeout(() => setCopiedPos(false), 1500)
+    } catch {
+      /* clipboard unavailable; the command is still visible to select by hand */
     }
   }
 
@@ -98,14 +111,27 @@ export function LineupModal({ lineup, map, saved, onClose, onToggleSave }: Props
             ))}
           </ol>
 
+          {lineup.setpos && (
+            <div className="setpos">
+              <div className="setpos-head">
+                <span>Console position</span>
+                <button className="mini" onClick={copySetpos}>{copiedPos ? 'Copied ✓' : 'Copy'}</button>
+              </div>
+              <code>{lineup.setpos}</code>
+              <small className="muted">Paste into the console on a server with sv_cheats 1 to stand on the spot.</small>
+            </div>
+          )}
+
           {!lineup.tickrateSafe && (
             <p className="warn">Timing-sensitive — practice on a local server before using it in a match.</p>
           )}
 
           <div className="modal-actions">
-            <button className={`btn ${saved ? 'btn-ghost' : 'btn-primary'}`} onClick={onToggleSave}>
-              {saved ? 'Saved to deck ✓' : 'Save to deck'}
-            </button>
+            {onToggleSave && (
+              <button className={`btn ${saved ? 'btn-ghost' : 'btn-primary'}`} onClick={onToggleSave}>
+                {saved ? 'Saved to deck ✓' : 'Save to deck'}
+              </button>
+            )}
             <button className="btn btn-ghost" onClick={copyLink}>{copied ? 'Link copied' : 'Copy link'}</button>
           </div>
         </div>

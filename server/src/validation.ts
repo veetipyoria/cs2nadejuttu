@@ -50,6 +50,27 @@ export const registerSchema = signupSchema.extend({
   code: z.string().trim().regex(/^\d{6}$/, 'The code is 6 digits'),
 })
 
+const NUM = String.raw`-?\d+(?:\.\d+)?`
+const VEC3 = String.raw`(${NUM})\s+(${NUM})\s+(${NUM})`
+const SETPOS = new RegExp(String.raw`^setpos\s+${VEC3}\s*;\s*setang\s+${VEC3};?$`, 'i')
+
+/**
+ * CS2 console position, e.g. "setpos 1422.898315 36.407211 -104.000000;setang -13.803675 -162.740936 0.000000".
+ * Stored in that exact shape so the copied text always pastes cleanly into the console.
+ */
+const setposSchema = z
+  .string()
+  .trim()
+  .max(200)
+  .transform((value, ctx) => {
+    const m = SETPOS.exec(value)
+    if (!m) {
+      ctx.addIssue({ code: 'custom', message: 'Use the form "setpos x y z;setang pitch yaw roll"' })
+      return z.NEVER
+    }
+    return `setpos ${m[1]} ${m[2]} ${m[3]};setang ${m[4]} ${m[5]} ${m[6]}`
+  })
+
 export const lineupInputSchema = z.object({
   map: text(40),
   title: z.string().trim().min(3).max(80),
@@ -71,6 +92,7 @@ export const lineupInputSchema = z.object({
     .regex(/^https:\/\/\S+$/, 'Must be an https:// URL')
     .nullable()
     .optional(),
+  setpos: setposSchema.nullable().optional(),
 })
 export type LineupInput = z.infer<typeof lineupInputSchema>
 

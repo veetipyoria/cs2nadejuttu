@@ -40,6 +40,8 @@ export interface Lineup {
   landing: Point
   tickrateSafe: boolean
   mediaUrl?: string | null
+  /** CS2 console command to stand on the throw spot: "setpos x y z;setang pitch yaw roll". */
+  setpos?: string | null
 }
 
 /** A lineup with review details (admin and "my submissions" views). */

@@ -3,6 +3,7 @@ import { api } from './api'
 import { mapTileBackground } from './mapImages'
 import type { CsMap, Lineup, Side, ThrowType, User, UtilityType } from './types'
 import { THROWS, UTILITY_META } from './types'
+import { AdminPage } from './components/AdminPage'
 import { AuthModal } from './components/AuthModal'
 import { LineupCard } from './components/LineupCard'
 import { LineupModal } from './components/LineupModal'
@@ -20,6 +21,12 @@ function loadLocalSaved(): Set<string> {
   }
 }
 
+// The admin page lives at #/admin. A hash route needs no server or Vercel rewrite, and it
+// can't clash with lineup deep links (#<lineup-id>), which never start with a slash.
+const ADMIN_HASH = '#/admin'
+type Route = 'home' | 'admin'
+const routeFromHash = (): Route => (location.hash === ADMIN_HASH ? 'admin' : 'home')
+
 function withToggled(set: Set<string>, id: string, on: boolean): Set<string> {
   const next = new Set(set)
   if (on) next.add(id)
@@ -35,6 +42,8 @@ function App() {
 
   // Account + deck
   const [user, setUser] = useState<User | null>(null)
+  const [sessionChecked, setSessionChecked] = useState(false)
+  const [route, setRoute] = useState<Route>(routeFromHash)
   const [authOpen, setAuthOpen] = useState(false)
   const [saved, setSaved] = useState<Set<string>>(loadLocalSaved)
   const [toast, setToast] = useState<string | null>(null)
@@ -77,6 +86,19 @@ function App() {
       .catch(() => {
         /* API offline — stay anonymous */
       })
+      .finally(() => setSessionChecked(true))
+  }, [])
+
+  useEffect(() => {
+    const onHash = () => {
+      const next = routeFromHash()
+      setRoute(next)
+      // Coming back from the admin page via a link like #browse: the section only exists after
+      // this render, so scroll to it once it's there.
+      if (next === 'home') requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView())
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
   // Anonymous decks live in localStorage; signed-in decks live on the server.
@@ -190,7 +212,16 @@ function App() {
     <>
       <header className="topbar">
         <div className="wrap topbar-inner">
-          <a href="#" className="brand" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>
+          <a
+            href="#"
+            className="brand"
+            onClick={(e) => {
+              e.preventDefault()
+              if (route === 'admin') history.pushState(null, '', location.pathname + location.search)
+              setRoute('home')
+              window.scrollTo({ top: 0, behavior: 'smooth' })
+            }}
+          >
             <Logo />
             <span>Nade<b>Deck</b></span>
           </a>
@@ -200,12 +231,22 @@ function App() {
             <button
               className={`nav-saved${savedOnly ? ' on' : ''}`}
               onClick={() => {
+                if (route === 'admin') {
+                  setSavedOnly(true)
+                  location.hash = 'browse'
+                  return
+                }
                 setSavedOnly((v) => !v)
                 document.getElementById('browse')?.scrollIntoView({ behavior: 'smooth' })
               }}
             >
               My deck <span className="badge">{saved.size}</span>
             </button>
+            {user?.role === 'admin' && (
+              <a href={ADMIN_HASH} className={`nav-admin${route === 'admin' ? ' on' : ''}`} aria-current={route === 'admin' ? 'page' : undefined}>
+                Admin
+              </a>
+            )}
             {user ? (
               <div className="account">
                 <span className="avatar" aria-hidden="true">{user.username[0]!.toUpperCase()}</span>
@@ -219,6 +260,27 @@ function App() {
         </div>
       </header>
 
+      {route === 'admin' ? (
+        <main>
+          {user?.role === 'admin' ? (
+            <AdminPage maps={maps} onChanged={() => void loadData()} onToast={setToast} />
+          ) : (
+            <section className="wrap section">
+              <div className="empty">
+                {!sessionChecked ? (
+                  <p className="muted">Checking your account…</p>
+                ) : (
+                  <>
+                    <p>{user ? 'This page is for admins only.' : 'Sign in with an admin account to manage lineups.'}</p>
+                    {!user && <button className="btn btn-primary" onClick={() => setAuthOpen(true)}>Sign in</button>}
+                    <a className="btn btn-ghost" href="#browse">Back to lineups</a>
+                  </>
+                )}
+              </div>
+            </section>
+          )}
+        </main>
+      ) : (
       <main>
         <section className="hero">
           <div className="wrap hero-inner">
@@ -414,6 +476,7 @@ function App() {
           </div>
         </section>
       </main>
+      )}
 
       <footer className="footer">
         <div className="wrap footer-inner">

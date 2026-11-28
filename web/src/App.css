@@ -801,3 +801,176 @@
 @media (max-width: 560px) {
   .account-name { display: none; }
 }
+
+/* ---------- Admin ---------- */
+.nav .nav-admin.on { color: var(--accent); }
+
+.admin { display: flex; flex-direction: column; gap: 18px; }
+.admin-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.admin-head .section-head { margin: 0; }
+
+.admin-tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+.admin-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-weight: 600;
+}
+.admin-tabs button:hover { color: var(--text); }
+.admin-tabs button.on { color: var(--text); border-bottom-color: var(--accent); }
+.admin-tabs button:not(.on) .badge { background: var(--panel-2); color: var(--muted); }
+
+.admin-filters { display: flex; gap: 10px; flex-wrap: wrap; }
+.admin-filters .search {
+  flex: 1 1 240px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.admin-filters .search input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: var(--text); font: inherit; }
+.admin-filters select,
+.field select,
+.field textarea {
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font: inherit;
+}
+.field select, .field textarea { background: var(--bg-2); height: 44px; outline: none; }
+.field textarea { height: auto; padding: 10px 12px; resize: vertical; line-height: 1.45; }
+.field select:focus, .field textarea:focus { border-color: var(--accent); }
+
+.admin-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.admin-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--util, var(--line));
+}
+.admin-row.skeleton { height: 86px; }
+@media (max-width: 760px) {
+  .admin-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .admin-actions { grid-column: 1 / -1; }
+}
+.admin-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.admin-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  max-width: 100%;
+  font-weight: 700;
+  font-size: 1.02rem;
+  text-align: left;
+  color: var(--util, var(--text));
+}
+.admin-title:hover { text-decoration: underline; }
+.admin-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.8rem; color: var(--muted); }
+
+.status {
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border: 1px solid currentColor;
+}
+.status-pending { color: #f5c26b; }
+.status-published { color: #7fd98f; }
+.status-rejected { color: #ff8a8a; }
+
+.admin-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; font-size: 0.85rem; }
+.mini {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.mini:hover:not(:disabled) { border-color: #3a424e; }
+.mini.primary { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--accent-ink); }
+.mini.primary:hover:not(:disabled) { background: var(--accent-fill-hover); }
+.mini.danger { color: #ff8a8a; }
+.mini.danger:hover:not(:disabled) { border-color: #ff8a8a; }
+
+/* Lineup editor */
+.editor {
+  position: relative;
+  width: min(980px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 28px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5);
+  animation: pop 0.18s ease-out;
+}
+.editor h2 { font-size: 2rem; text-transform: uppercase; }
+.editor-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; }
+@media (max-width: 800px) { .editor-grid { grid-template-columns: 1fr; } }
+.editor-fields { display: flex; flex-direction: column; gap: 14px; }
+.field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+.editor-radar { display: flex; flex-direction: column; gap: 10px; }
+.editor-radar .segmented { grid-template-columns: 1fr 1fr; }
+.radar-svg.picker {
+  aspect-ratio: 1; /* must stay square: clicks map straight onto the 0-100 viewBox */
+  max-height: none;
+  border-radius: var(--radius);
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  cursor: crosshair;
+}
+.coords { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 0.8rem; color: var(--muted); }
+.coords > div { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.coords > div > span { width: 100%; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.7rem; }
+.coords label { display: inline-flex; align-items: center; gap: 4px; }
+.coords input {
+  width: 72px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font: inherit;
+}
+.editor-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+/* Copyable setpos/setang in the lineup popup */
+.setpos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+}
+.setpos-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.setpos-head span { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); font-weight: 600; }
+.setpos code {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+  user-select: all; /* one click selects the whole command if the clipboard is blocked */
+}
+.setpos small { font-size: 0.75rem; }
+.field input.mono { font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; }

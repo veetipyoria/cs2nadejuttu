@@ -198,6 +198,33 @@ describe('accounts, deck and submissions', () => {
     assert.equal((await user('PATCH', `/api/lineups/${submittedId}`, { title: 'Hacked' })).status, 403)
   })
 
+  it('lets an admin create, edit, unpublish and delete lineups (admin page flow)', async () => {
+    const created = await admin('POST', '/api/lineups', { ...newLineup, title: 'Admin smoke' })
+    assert.equal(created.status, 201)
+    assert.equal(created.json.lineup.status, 'published')
+    const id = created.json.lineup.id
+
+    const all = await admin('GET', '/api/admin/lineups?limit=500')
+    assert.ok(all.json.lineups.some((l: { id: string }) => l.id === id))
+
+    const edited = await admin('PATCH', `/api/lineups/${id}`, { ...newLineup, title: 'Admin smoke v2', steps: ['One'] })
+    assert.equal(edited.json.lineup.title, 'Admin smoke v2')
+    assert.equal(edited.json.lineup.status, 'published', 'editing keeps the status')
+
+    const pos = 'setpos 1422.898315 36.407211 -104.000000;setang -13.803675 -162.740936 0.000000'
+    const withPos = await admin('PATCH', `/api/lineups/${id}`, { setpos: `  ${pos.replace(';', ' ; ')}  ` })
+    assert.equal(withPos.json.lineup.setpos, pos, 'normalised to the console form')
+    assert.equal((await client()('GET', `/api/lineups/${id}`)).json.lineup.setpos, pos, 'public lineups include it')
+    assert.equal((await admin('PATCH', `/api/lineups/${id}`, { setpos: 'setpos 1 2' })).status, 400)
+    assert.equal((await admin('PATCH', `/api/lineups/${id}`, { setpos: null })).json.lineup.setpos, null)
+
+    await admin('POST', `/api/admin/lineups/${id}/status`, { status: 'pending' })
+    assert.equal((await client()('GET', `/api/lineups/${id}`)).status, 404, 'unpublished is hidden')
+
+    assert.equal((await admin('DELETE', `/api/lineups/${id}`)).status, 204)
+    assert.equal((await admin('GET', `/api/lineups/${id}`)).status, 404)
+  })
+
   it('logs out', async () => {
     assert.equal((await user('POST', '/api/auth/logout')).status, 204)
     assert.equal((await user('GET', '/api/me/saved')).status, 401)

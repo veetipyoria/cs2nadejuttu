@@ -1,4 +1,4 @@
-import type { CsMap, Lineup, User } from './types'
+import type { CsMap, Lineup, LineupInput, LineupStatus, LineupWithMeta, User } from './types'
 
 // Empty in dev: Vite proxies /api to the server. Set VITE_API_URL if the API lives elsewhere.
 const BASE = (import.meta.env.VITE_API_URL ?? '') + '/api'
@@ -48,4 +48,20 @@ export const api = {
   mergeSaved: (ids: string[]) => request<{ ids: string[] }>('POST', '/me/saved', { ids }).then((r) => r.ids),
   save: (id: string) => request<void>('PUT', `/me/saved/${encodeURIComponent(id)}`),
   unsave: (id: string) => request<void>('DELETE', `/me/saved/${encodeURIComponent(id)}`),
+
+  /** Admin only (the server checks). */
+  admin: {
+    /** Every lineup, any status. */
+    lineups: () => request<{ lineups: LineupWithMeta[]; total: number }>('GET', '/admin/lineups?limit=500'),
+    setStatus: (id: string, status: LineupStatus) =>
+      request<{ lineup: LineupWithMeta }>('POST', `/admin/lineups/${encodeURIComponent(id)}/status`, { status }).then(
+        (r) => r.lineup,
+      ),
+    /** Lineups an admin creates are published straight away. */
+    create: (input: LineupInput) =>
+      request<{ lineup: LineupWithMeta }>('POST', '/lineups', input).then((r) => r.lineup),
+    update: (id: string, input: Partial<LineupInput>) =>
+      request<{ lineup: LineupWithMeta }>('PATCH', `/lineups/${encodeURIComponent(id)}`, input).then((r) => r.lineup),
+    remove: (id: string) => request<void>('DELETE', `/lineups/${encodeURIComponent(id)}`),
+  },
 }

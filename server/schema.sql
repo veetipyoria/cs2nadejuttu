@@ -94,3 +94,10 @@ CREATE TABLE email_codes (
   sent_at    INTEGER NOT NULL,             -- ms since epoch, for the resend cooldown
   attempts   INTEGER NOT NULL DEFAULT 0    -- wrong guesses so far
 );
+
+
+-- @migration 3: console position for lineups
+
+-- Optional "setpos x y z;setang pitch yaw roll" that players paste into the CS2 console
+-- (sv_cheats 1) to stand exactly on the throw spot.
+ALTER TABLE lineups ADD COLUMN setpos TEXT;

@@ -34,6 +34,7 @@ function toLineup(r: Row): Lineup {
     landing: { x: num(r.landing_x), y: num(r.landing_y) },
     tickrateSafe: num(r.tickrate_safe) === 1,
     mediaUrl: strOrNull(r.media_url),
+    setpos: strOrNull(r.setpos),
   }
 }
 
@@ -180,12 +181,13 @@ export function insertLineupStmt(
 ): InStatement {
   return {
     sql: `INSERT INTO lineups (id, map_id, title, type, side, throw_type, click, from_spot, to_spot, difficulty,
-            steps, origin_x, origin_y, landing_x, landing_y, tickrate_safe, media_url, status, author_id)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            steps, origin_x, origin_y, landing_x, landing_y, tickrate_safe, media_url, setpos, status, author_id)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     args: [
       id, input.map, input.title, input.type, input.side, input.throw, input.click, input.from, input.to,
       input.difficulty, JSON.stringify(input.steps), input.origin.x, input.origin.y, input.landing.x,
-      input.landing.y, input.tickrateSafe ? 1 : 0, input.mediaUrl ?? null, opts.status, opts.authorId,
+      input.landing.y, input.tickrateSafe ? 1 : 0, input.mediaUrl ?? null, input.setpos ?? null, opts.status,
+      opts.authorId,
     ],
   }
 }
@@ -214,6 +216,7 @@ const PATCH_COLUMNS: Record<string, (p: LineupPatch) => [string, Arg][]> = {
   landing: (p) => [['landing_x', p.landing!.x], ['landing_y', p.landing!.y]],
   tickrateSafe: (p) => [['tickrate_safe', p.tickrateSafe ? 1 : 0]],
   mediaUrl: (p) => [['media_url', p.mediaUrl ?? null]],
+  setpos: (p) => [['setpos', p.setpos ?? null]],
 }
 
 export async function updateLineup(id: string, patch: LineupPatch, status?: LineupStatus): Promise<LineupWithMeta | null> {
